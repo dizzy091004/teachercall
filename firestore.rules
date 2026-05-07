@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper for Korean ID format (simple alphanumeric)
+    function isValidId(id) {
+       return id is string && id.size() <= 128;
+    }
+
+    function isValidKnock(data) {
+      return data.teacherId is string && data.teacherId.size() < 100 &&
+             data.teacherName is string && data.teacherName.size() < 100 &&
+             data.studentGrade is string && data.studentGrade.size() < 50 &&
+             data.studentClass is string && data.studentClass.size() < 50 &&
+             data.studentName is string && data.studentName.size() < 50 &&
+             (data.status == 'pending' || data.status == 'resolved');
+    }
+
+    match /knocks/{knockId} {
+      allow list: if true; // In this kiosk app, we allow listing for the dashboard
+      allow get: if true;
+      allow create: if isValidKnock(request.resource.data);
+      allow update: if isValidKnock(request.resource.data) && 
+                      request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      allow delete: if true; // Allow dashboard to remove handled knocks
+    }
+  }
+}

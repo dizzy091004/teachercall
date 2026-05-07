@@ -1,0 +1,6 @@
+{
+  "name": "스마트 노크 (Smart Knock)",
+  "description": "교무실 앞 태블릿으로 선생님을 호출하면 선생님 자리에 음성으로 알려주는 서비스입니다.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
